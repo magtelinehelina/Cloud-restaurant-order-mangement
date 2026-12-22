@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block head %}<meta http-equiv="refresh" content="15">{% endblock %}
+{% block body %}
+<h1>Kitchen orders</h1>
+<div class="row g-3">
+{% for o in orders %}
+  <div class="col-md-6 col-xl-4"><div class="panel h-100">
+    <h2 class="h5">{{ o.order_no }}</h2>
+    <p>Table {{ o.table_no }}, {{ o.customer }} <span class="badge text-bg-warning">{{ o.status }}</span></p>
+    <ul>{% for l in o.lines %}<li>{{ l.qty }} × {{ l.name }}</li>{% endfor %}</ul>
+    <form method="post" action="{{ url_for('advance', oid=o.id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="status" value="{{ o.status }}">
+      <button class="btn btn-leaf w-100">Mark as {{ flow[flow.index(o.status) + 1] }}</button>
+    </form>
+  </div></div>
+{% else %}<p>No active orders. New orders appear here automatically.</p>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Daily report</h1>
+<form class="input-group my-3" style="max-width:320px">
+  <input type="date" name="day" value="{{ day }}" class="form-control"><button class="btn btn-leaf">Show</button>
+</form>
+<div class="row g-3 mb-3">
+  {% for label, value in [('Orders', stats.orders), ('Completed sales', '₹%s' % stats.sales), ('Active orders', stats.active)] %}
+  <div class="col-md-4"><div class="panel">{{ label }}<div class="h2 mb-0">{{ value }}</div></div></div>
+  {% endfor %}
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-7"><div class="panel"><h2 class="h5">Sales, last 7 days (₹)</h2><canvas id="week"></canvas></div></div>
+  <div class="col-lg-5"><div class="panel"><h2 class="h5">Top items ordered</h2><canvas id="top"></canvas></div></div>
+</div>
+<div class="panel table-responsive"><table class="table">
+  <tr><th>Order</th><th>Customer</th><th>Table</th><th>Total</th><th>Status</th></tr>
+  {% for o in orders %}<tr><td>{{ o.order_no }}</td><td>{{ o.customer }}</td><td>{{ o.table_no }}</td><td>₹{{ o.total }}</td><td>{{ o.status }}</td></tr>
+  {% else %}<tr><td colspan="5">No orders on this date.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+function draw(id, rows, color) {
+  new Chart(document.getElementById(id), {type: 'bar',
+    data: {labels: rows.map(r => r.label), datasets: [{data: rows.map(r => r.value), backgroundColor: color}]},
+    options: {plugins: {legend: {display: false}}, scales: {y: {beginAtZero: true}}}});
+}
+draw('week', {{ week|tojson }}, '#14503b');
+draw('top', {{ top|tojson }}, '#e8a317');
+</script>
+{% endblock %}

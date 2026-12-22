@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Manage menu</h1>
+<form method="post" action="{{ url_for('save_food') }}" class="panel row g-2 mx-0 my-3">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ edit.id if edit }}">
+  <div class="col-md-4"><input name="name" class="form-control" placeholder="Food name" value="{{ edit.name if edit }}" required></div>
+  <div class="col-md-3"><input name="category" class="form-control" placeholder="Category" value="{{ edit.category if edit }}" required></div>
+  <div class="col-md-2"><input name="price" type="number" step="0.01" min="1" class="form-control" placeholder="Price ₹" value="{{ edit.price if edit }}" required></div>
+  <div class="col-md-1"><input name="emoji" class="form-control" placeholder="🍽️" value="{{ edit.emoji if edit }}"></div>
+  <div class="col-md-2"><label><input type="checkbox" name="available" {{ 'checked' if not edit or edit.available }}> Available</label></div>
+  <div><button class="btn btn-leaf">{{ 'Save changes' if edit else 'Add item' }}</button>
+  {% if edit %}<a href="{{ url_for('manage') }}" class="btn btn-link">Cancel</a>{% endif %}</div>
+</form>
+<div class="panel table-responsive"><table class="table align-middle">
+  <tr><th>Item</th><th>Category</th><th>Price</th><th>Available</th><th></th></tr>
+  {% for f in foods %}<tr><td>{{ f.emoji }} {{ f.name }}</td><td>{{ f.category }}</td><td>₹{{ f.price }}</td><td>{{ 'Yes' if f.available else 'No' }}</td>
+    <td class="d-flex gap-2"><a class="btn btn-sm btn-outline-success" href="{{ url_for('manage', edit=f.id) }}">Edit</a>
+    <form method="post" action="{{ url_for('delete_food', fid=f.id) }}" onsubmit="return confirm('Delete this item?')">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-sm btn-outline-danger">Delete</button></form></td></tr>
+  {% endfor %}
+</table></div>
+{% endblock %}
